@@ -1,0 +1,61 @@
+{
+	"name": "@softistx/captcha-redis",
+	"version": "0.0.0",
+	"description": "A replay store for @softistx/captcha on Redis: each challenge accepted once across processes, with SET NX PX",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"docs",
+		"README.md",
+		"package.json",
+		"LICENSE"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"keywords": [
+		"captcha",
+		"redis",
+		"replay",
+		"proof-of-work",
+		"typescript"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/softistx/captcha.git",
+		"directory": "packages/captcha-redis"
+	},
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org/",
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun run ../../build.ts",
+		"test": "bun test src --pass-with-no-tests",
+		"typecheck": "bun check",
+		"typecheck:tsc": "tsc --noEmit"
+	},
+	"nxgt": {
+		"entrypoints": [
+			"src/index.ts"
+		]
+	},
+	"devDependencies": {
+		"@softistx/captcha": "workspace:^",
+		"@softistx/redis": "0.24.2",
+		"zod": "^4.6.7"
+	},
+	"peerDependencies": {
+		"typescript": "^6.0.3 || ^7.0.0",
+		"@softistx/captcha": "workspace:^",
+		"@softistx/redis": ">=0.24.0 <1"
+	}
+}
