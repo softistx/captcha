@@ -1,0 +1,60 @@
+{
+	"name": "@softistx/captcha",
+	"version": "0.0.0",
+	"description": "An invisible proof-of-work captcha: HMAC-signed challenges, a Web Worker solver and single-use verification on WebCrypto, no runtime dependency",
+	"license": "MIT",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"docs",
+		"README.md",
+		"package.json",
+		"LICENSE"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./client": {
+			"types": "./dist/client.d.ts",
+			"import": "./dist/client.js",
+			"default": "./dist/client.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"keywords": [
+		"captcha",
+		"proof-of-work",
+		"webcrypto",
+		"anti-bot",
+		"typescript"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/softistx/captcha.git",
+		"directory": "packages/captcha"
+	},
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org/",
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun run ../../build.ts",
+		"test": "bun test src --pass-with-no-tests",
+		"typecheck": "bun check",
+		"typecheck:tsc": "tsc --noEmit"
+	},
+	"nxgt": {
+		"entrypoints": [
+			"src/index.ts",
+			"src/client.ts"
+		]
+	},
+	"peerDependencies": {
+		"typescript": "^6.0.3 || ^7.0.0"
+	}
+}
