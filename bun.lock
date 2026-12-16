@@ -15,14 +15,14 @@
     },
     "packages/captcha": {
       "name": "@softistx/captcha",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "peerDependencies": {
         "typescript": "^6.0.3 || ^7.0.0",
       },
     },
     "packages/captcha-redis": {
       "name": "@softistx/captcha-redis",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@softistx/captcha": "workspace:^",
         "@softistx/redis": "0.24.2",

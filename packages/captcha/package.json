@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/captcha",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "An invisible proof-of-work captcha: HMAC-signed challenges, a Web Worker solver and single-use verification on WebCrypto, no runtime dependency",
 	"license": "MIT",
 	"type": "module",

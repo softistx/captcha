@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/captcha-redis",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "A replay store for @softistx/captcha on Redis: each challenge accepted once across processes, with SET NX PX",
 	"license": "MIT",
 	"type": "module",
