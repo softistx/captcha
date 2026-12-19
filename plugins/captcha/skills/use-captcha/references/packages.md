@@ -25,7 +25,7 @@ An invisible proof-of-work captcha: HMAC-signed challenges, a Web Worker solver 
 A replay store for @softistx/captcha on Redis: each challenge accepted once across processes, with SET NX PX
 
 - Entry points: `@softistx/captcha-redis`
-- Peers: `typescript` `^6.0.3 || ^7.0.0`, `@softistx/captcha` `^0.0.0`, `@softistx/redis` `>=0.24.0 <1`
+- Peers: `typescript` `^6.0.3 || ^7.0.0`, `@softistx/captcha` `^0.1.0`, `@softistx/redis` `>=0.24.0 <1`
 - Read first: `node_modules/@softistx/captcha-redis/README.md` (sections API and Traps)
 - Shipped docs:
   - `node_modules/@softistx/captcha-redis/docs/README.md`: @softistx/captcha-redis: documentation
