@@ -22,13 +22,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
       - name: Lint code
         run: bunx biome ci
+      - name: Lint for floating promises
+        run: bun run lint:promises
       - name: Changesets name published packages
         run: bun run changeset:private
       # Build first: every package's `exports` points at `./dist/*`, so a
