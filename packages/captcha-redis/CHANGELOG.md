@@ -1,5 +1,13 @@
 # @softistx/captcha-redis
 
+## 0.1.1
+
+### Patch Changes
+
+- [#8](https://github.com/softistx/captcha/pull/8) [`16785a0`](https://github.com/softistx/captcha/commit/16785a0148a93744df44dbefd901ef177b638ca2) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The type declarations now resolve under `moduleResolution: "nodenext"`: their relative imports carry the `.js` extension, so names are no longer missing and `skipLibCheck: false` passes. The JavaScript is unchanged. The packages no longer ship declaration maps (`.d.ts.map`).
+- Updated dependencies [[`16785a0`](https://github.com/softistx/captcha/commit/16785a0148a93744df44dbefd901ef177b638ca2)]:
+  - @softistx/captcha@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
