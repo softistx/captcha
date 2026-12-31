@@ -60,6 +60,10 @@ outside the repository), for private names.
 - Files are split by responsibility, none grows large.
 - Commits and PR titles are Conventional Commits (`type(scope): description`).
 - Typecheck is `bun check`. `bun.lock` is committed.
+- Declarations come from `Bun.build({ dts: true })` (`build.ts`), in a second
+  build so the JavaScript stays as a plain build writes it. `verify:artifacts`
+  type-checks a consumer of every subpath under `nodenext` and `bundler` with
+  `skipLibCheck: false`.
 
 ## Verifying order
 

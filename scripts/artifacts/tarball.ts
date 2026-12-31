@@ -22,6 +22,7 @@ export function tarballProblems({ manifest, entries }: Tarball): string[] {
 		...licenseProblems(manifest, entries),
 		...missingFiles(manifest, entries),
 		...testCodeProblems(manifest, entries),
+		...aotProblems(manifest, entries),
 	];
 }
 
@@ -81,8 +82,8 @@ export const TEST_CODE =
 	/(^|\/)__snapshots__\/|\.(spec|test)\.[^/]*$|(^|\/)[^/]+\.fixtures\.[^/]*$/;
 
 /**
- * Test code in the tarball. Every `tsconfig.build.json` excludes it and the
- * build emits none of it, so this holds the day one of those stops being
+ * Test code in the tarball. The build reaches only what the entry points
+ * import, so it emits none of it, and this holds the day that stops being
  * true: a `.d.ts` for a fixtures file is a published module importing
  * `bun:test`, or a sibling's source that is not in the tarball.
  */
@@ -94,4 +95,21 @@ export function testCodeProblems(
 		.map((path) => path.replace(/^package\//, ''))
 		.filter((path) => TEST_CODE.test(path))
 		.map((path) => `${manifest['name']}: the tarball ships test code: ${path}`);
+}
+
+/**
+ * The `.aot.ts` files `Bun.build`'s `dts` writes beside the JavaScript:
+ * experimental, the sources' types put back for `bun compile`. `build.ts`
+ * removes them; none ships.
+ */
+export function aotProblems(
+	manifest: Record<string, unknown>,
+	entries: readonly string[],
+): string[] {
+	return entries
+		.map((path) => path.replace(/^package\//, ''))
+		.filter((path) => path.endsWith('.aot.ts'))
+		.map(
+			(path) => `${manifest['name']}: the tarball ships an AOT source: ${path}`,
+		);
 }

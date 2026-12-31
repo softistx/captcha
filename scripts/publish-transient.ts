@@ -44,3 +44,17 @@ export function isTransientPublishError(output: string): boolean {
 	if (PERMANENT.test(output) || ALREADY_THERE.test(output)) return false;
 	return TRANSIENT_STATUS.test(output) || TRANSIENT_WORDS.test(output);
 }
+
+/**
+ * Several tag runs of one commit can send a version another run has just
+ * published and npm does not list yet. npm answers E409 "Cannot publish over
+ * previously staged version", or 403 "You cannot publish over the previously
+ * published versions": the version is there or on its way, not a failure. The
+ * wording is required, so a 403 for a missing right still fails.
+ */
+export function isAlreadyPublishedError(output: string): boolean {
+	return (
+		/E409|409 Conflict|E403|403 Forbidden/i.test(output) &&
+		ALREADY_THERE.test(output)
+	);
+}

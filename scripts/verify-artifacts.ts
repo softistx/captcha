@@ -31,6 +31,10 @@
  * build on, against the install: a type a consumer's `.d.ts` must name and
  * the entry does not export fails there with TS2883, and nowhere else.
  *
+ * A consumer of every declared subpath is then type-checked with
+ * `skipLibCheck: false`, under `nodenext` and `bundler`: nothing else reads
+ * our declarations the way a consumer's `tsc` does.
+ *
  * Each check lives in `scripts/artifacts/`, one module per responsibility;
  * this file only runs them in order and stops at the first that fails.
  */
@@ -39,6 +43,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { classesDefinedOnce } from './artifacts/classes';
+import { consumerTypechecks } from './artifacts/consumer';
 import { declarationsEmit } from './artifacts/emit';
 import { importsDeclared } from './artifacts/imports';
 import { installAsConsumer, type Packed, pack } from './artifacts/install';
@@ -98,6 +103,7 @@ async function main(): Promise<boolean> {
 			(await importsDeclared(workdir, packages)) &&
 			(await typesReachConsumer(workdir, packages)) &&
 			(await binsRun(workdir, packages)) &&
+			(await consumerTypechecks(workdir, packages)) &&
 			(await declarationsEmit(workdir, packages))
 		);
 	} finally {
