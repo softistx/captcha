@@ -36,6 +36,25 @@ const defaultDeps: PublishDeps = {
 };
 
 /**
+ * What to do about a refused publish. With no trusted publisher, npm gets no
+ * credential and says ENEEDAUTH; a wrong one is answered 401, 403 or 404.
+ */
+export function trustHint(name: string, output: string): string | undefined {
+	if (
+		!/ENEEDAUTH|\bE40[134]\b|\b40[134] (?:Unauthorized|Forbidden|Not Found)/i.test(
+			output,
+		)
+	) {
+		return undefined;
+	}
+	return (
+		`Most likely ${name} has no trusted publisher on npmjs. Run: ` +
+		`npm trust github ${name} --repo softistx/captcha --file publish.yml --allow-publish ` +
+		'(a package not on npm yet needs its first publish by hand: AGENTS.md).'
+	);
+}
+
+/**
  * Publishes one package to registry.npmjs.org unless the version is already
  * there (idempotent: a re-run after a partial failure skips what landed). A
  * registry that cannot be asked fails the package. A transient npmjs failure
@@ -93,6 +112,8 @@ export async function publishPackage(
 				.map((l) => `            ${l}`)
 				.join('\n'),
 		);
+		const hint = trustHint(pkg.name, output);
+		if (hint) error(`            ${hint}`);
 		return fail;
 	}
 	log(`  published ${id} to ${NPMJS.label}`);

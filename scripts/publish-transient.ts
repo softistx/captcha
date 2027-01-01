@@ -1,5 +1,5 @@
 /**
- * Classifies a failed `bun publish` as transient or permanent. Mirrored in
+ * Classifies a failed `npm publish` as transient or permanent. Mirrored in
  * data, core, http, di, telemetry and nxgt-ory (nxgt-data #461 is the
  * origin); a change to one is a change to port to the others.
  */
@@ -26,7 +26,7 @@ const TRANSIENT_STATUS = statusCode(
 	'internal|bad gateway|service unavailable|gateway time-?out|too many|server error',
 );
 const TRANSIENT_WORDS =
-	/too many requests|bad gateway|service unavailable|gateway time-?out|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|ConnectionClosed|ConnectionRefused|FailedToOpenSocket/i;
+	/too many requests|bad gateway|service unavailable|gateway time-?out|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EAI_FAIL|ERR_SOCKET_TIMEOUT|socket hang up|ConnectionClosed|ConnectionRefused|FailedToOpenSocket/i;
 /** The answers that say the version is already there or staged. */
 const ALREADY_THERE =
 	/previously staged version|cannot publish over|previously published/i;
@@ -50,11 +50,13 @@ export function isTransientPublishError(output: string): boolean {
  * published and npm does not list yet. npm answers E409 "Cannot publish over
  * previously staged version", or 403 "You cannot publish over the previously
  * published versions": the version is there or on its way, not a failure. The
- * wording is required, so a 403 for a missing right still fails.
+ * wording is required, so a 403 for a missing right still fails. `npm publish`
+ * also checks before sending, and then prints that sentence with no status.
  */
 export function isAlreadyPublishedError(output: string): boolean {
 	return (
-		/E409|409 Conflict|E403|403 Forbidden/i.test(output) &&
-		ALREADY_THERE.test(output)
+		/you cannot publish over the previously published versions/i.test(output) ||
+		(/E409|409 Conflict|E403|403 Forbidden/i.test(output) &&
+			ALREADY_THERE.test(output))
 	);
 }

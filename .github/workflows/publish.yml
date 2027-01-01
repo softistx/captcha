@@ -22,18 +22,19 @@ concurrency:
   group: publish-${{ github.sha }}
   cancel-in-progress: false
 
+# npm trusted publishing: `id-token: write` lets npm exchange this run's OIDC
+# token for a publish right, so the workflow holds no npm token. Provenance is
+# then automatic.
 permissions:
   contents: read
-
-# Reads @softistx from npmjs (bunfig.toml), softistx/plugins#233.
-env:
-  NPM_SOFTISTX_READ_TOKEN: ${{ secrets.NPM_TOKEN }}
+  id-token: write
 
 jobs:
   publish:
     name: Publish
-    # The runner comes from the org variable CI_RUNNER_LIBS (AGENTS.md).
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    # Written out, not the org variable CI_RUNNER_LIBS: npm trusted publishing
+    # does not support self-hosted runners.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout code
@@ -48,14 +49,19 @@ jobs:
           git merge-base --is-ancestor "$GITHUB_SHA" origin/develop
       - name: Setup
         uses: ./.github/actions/setup
+      - name: Require npm 11.5.1 or later
+        run: |
+          version="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$version" | sort -V | head -n 1)" != 11.5.1 ]; then
+            echo "::error::npm $version cannot use trusted publishing: 11.5.1 or later is needed"
+            exit 1
+          fi
       - name: Build packages
         run: bun run build
       - name: Verify the artifacts
         run: bun run verify:artifacts
-      # `scripts/publish.ts` hands `bun publish` a throwaway bunfig holding
-      # $NPM_TOKEN (the softistx org secret; no `environment:`).
+      # `scripts/publish.ts` packs with Bun and publishes the tarball with npm.
       - name: Publish to npmjs
         run: bun run scripts/publish.ts
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           CHANGESETS_OUTPUT: ${{ runner.temp }}/changesets-output.ndjson
