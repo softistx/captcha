@@ -1,14 +1,12 @@
 #!/usr/bin/env bun
 /**
  * Publishes every package whose current version is not on the registry yet,
- * in dependency order, with `bun publish`.
+ * in dependency order: `bun pm pack`, then `npm publish` of the tarball.
  *
- * This exists instead of `changeset publish` because Changesets shells out to
- * `npm publish`, and Bun is the package manager for this repository: the
- * lockfile is `bun.lock`, `bun pm pack` is what rewrites `workspace:*` into a
- * real version, and `verify:artifacts` reproduces a Bun install specifically.
- * Publishing with a different package manager than the one everything else is
- * verified against is how you ship an artifact nobody tested.
+ * This exists instead of `changeset publish` because Bun is the package manager
+ * here: `bun pm pack` rewrites `workspace:*` into a real version and
+ * `verify:artifacts` reproduces a Bun install. `npm` only sends the packed
+ * tarball, because `bun publish` does not support npm trusted publishing.
  *
  * `changeset version` still does the versioning and the changelogs — it is
  * pure bookkeeping and touches no registry. Only the publish step is ours.
@@ -22,9 +20,9 @@
  * contract, that an announced tag exists.
  *
  * Every version goes to registry.npmjs.org and nowhere else (owner,
- * 2026-11-19), from CI only: `.github/workflows/publish.yml` runs it on a tag
- * with `$NPM_TOKEN` (the org secret). A version already on npmjs is skipped, so
- * a re-run resumes. Nothing is written to `~/.npmrc`.
+ * 2026-11-19), from CI only: `.github/workflows/publish.yml` runs it on a tag,
+ * authenticated by npm trusted publishing (GitHub OIDC), with no token. A
+ * version already on npmjs is skipped, so a re-run resumes.
  *
  * This script never builds. Run `bun run build` first: a package whose
  * `package.json` points to a file that is not on disk (`main`, `module`,
@@ -108,6 +106,14 @@ export function inDependencyOrder(pkgs: Pkg[]): Pkg[] {
 }
 
 async function main(): Promise<void> {
+	// Set by GitHub for a job with `id-token: write`. Without it, npm would
+	// fall back on whoever is logged in on this machine.
+	if (!process.env['ACTIONS_ID_TOKEN_REQUEST_URL']) {
+		console.error(
+			'Publishes only from publish.yml, with `permissions: id-token: write`.',
+		);
+		process.exit(1);
+	}
 	const packages = inDependencyOrder(await readPackages());
 	const changesetsOutput = process.env['CHANGESETS_OUTPUT'];
 
@@ -131,9 +137,7 @@ async function main(): Promise<void> {
 
 	if (failed > 0 || skipped > 0) {
 		console.error(
-			'\nA publish failed. A 401 or 403 means $NPM_TOKEN lacks\n' +
-				'publish access to the @softistx scope on npmjs. A skipped package\n' +
-				'depends on one that failed.\n' +
+			'\nA publish failed; a skipped package depends on one that failed.\n' +
 				'See AGENTS.md.',
 		);
 		process.exit(1);

@@ -89,3 +89,17 @@ The redis specs start a throwaway `redis:7.4` container (Docker) and stop it.
   `version`), changed in the same PR as the code.
 - `scripts/`: artifact checks, publish with retry, `affected.ts`.
 - CI: `publish.yml` publishes from a tag. `ci.yml` runs on pull requests.
+
+## Publishing
+
+npm trusted publishing (GitHub OIDC), with no npm token: `publish.yml` has
+`id-token: write`, runs on `ubuntu-latest` (npm does not support self-hosted
+runners) and needs npm 11.5.1 or later. `scripts/publish.ts` packs with
+`bun pm pack`, then runs `npm publish` on the tarball. Provenance is automatic,
+so each `repository.url` must name this repository.
+
+- Each package needs a trusted publisher, set once by an owner of the package:
+  `npm trust github <pkg> --repo softistx/captcha --file publish.yml --allow-publish`.
+- The FIRST publish of a new package cannot use it (the package must already
+  exist on npm): the owner publishes that version by hand, then adds the trust.
+- A new trust configuration expires after 2 days without a successful publish.

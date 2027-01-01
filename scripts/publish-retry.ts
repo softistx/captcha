@@ -22,7 +22,7 @@ export type Attempted = PublishResult & {
 };
 
 /**
- * Runs `attempt` (one `bun publish`) up to `delays.length + 1` times while it
+ * Runs `attempt` (one `npm publish`) up to `delays.length + 1` times while it
  * fails with a transient answer. Before each retry it waits, then asks the
  * registry again: a version found there landed despite the error. A failure
  * that is not transient, or the last one, is returned as it is.
