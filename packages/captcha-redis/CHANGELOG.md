@@ -1,5 +1,13 @@
 # @softistx/captcha-redis
 
+## 0.1.2
+
+### Patch Changes
+
+- [`2f74dce`](https://github.com/softistx/captcha/commit/2f74dce8727de45ae4808dd4ee77b233278c593c) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Published through npm trusted publishing, with provenance. No code change.
+- Updated dependencies [[`2f74dce`](https://github.com/softistx/captcha/commit/2f74dce8727de45ae4808dd4ee77b233278c593c)]:
+  - @softistx/captcha@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
